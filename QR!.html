@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Coding Logic Quiz</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: white;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .card {
+        background: rgba(255,255,255,0.08);
+        padding: 25px;
+        border-radius: 15px;
+        max-width: 600px;
+        margin: auto;
+        box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+
+    input, button {
+        padding: 10px;
+        margin: 10px;
+        border-radius: 6px;
+        border: none;
+        font-size: 16px;
+    }
+
+    input {
+        width: 200px;
+    }
+
+    button {
+        background: #00c6ff;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0094cc;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    /* Certificate */
+    .certificate {
+        background: linear-gradient(135deg, #0a1f44, #0f3c68);
+        border: 6px solid #00c6ff;
+        padding: 40px;
+        margin-top: 20px;
+        border-radius: 20px;
+        color: white;
+    }
+
+    .certificate h1 {
+        font-size: 36px;
+        margin-bottom: 10px;
+    }
+
+    .certificate h2 {
+        margin: 10px 0;
+    }
+
+    .certificate p {
+        font-size: 18px;
+    }
+
+    .score-box {
+        background: rgba(0,0,0,0.3);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 22px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="card" id="nameSection">
+    <h2>Enter Your Full Name</h2>
+    <input type="text" id="playerName" placeholder="Full Name">
+    <br>
+    <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div class="card hidden" id="quizSection">
+    <h2 id="questionTitle"></h2>
+    <p id="questionText"></p>
+
+    <input type="text" id="answerInput" placeholder="Your answer">
+    <br>
+    <button onclick="submitAnswer()">Submit</button>
+    <button onclick="showExplanation()">Explanation</button>
+
+    <p id="attemptText"></p>
+    <p id="resultText"></p>
+    <p id="explanationText" style="color: #aee;"></p>
+</div>
+
+<div class="card hidden" id="certificateSection">
+    <div class="certificate" id="certificate">
+
+        <!-- Score at top -->
+        <div class="score-box" id="scoreText"></div>
+
+        <h1>Certificate of Participation</h1>
+        <h2>Samkaat Group</h2>
+        <p>This certificate is proudly presented to</p>
+        <h2 id="certName"></h2>
+        <p>For successfully attempting the Coding Logic Quiz</p>
+        <p>Keep learning and building amazing things!</p>
+
+    </div>
+    <button onclick="downloadCertificate()">Download Certificate</button>
+</div>
+
+<script>
+let playerName = "";
+let currentQuestion = 0;
+let score = 0;
+let attempts = 0;
+
+const questions = [
+    {title:"Question 1",text:"for(int i=1;i<=5;i++) sum+=i; What is sum?",answer:"15",explanation:"1+2+3+4+5 = 15"},
+    {title:"Question 2",text:"int arr[3]={2,4,6}; What is arr[1]?",answer:"4",explanation:"Index starts at 0 → arr[1]=4"},
+    {title:"Question 3",text:"char str[]='HELLO'; What is str[2]?",answer:"L",explanation:"H(0) E(1) L(2)"},
+    {title:"Question 4",text:"int x=5; if(x>3) x+=2; What is x?",answer:"7",explanation:"Condition true → 5+2=7"},
+    {title:"Question 5",text:"int i=0; while(i<3) i++; What is i?",answer:"3",explanation:"Loop runs 3 times"}
+];
+
+function startQuiz() {
+    const nameInput = document.getElementById("playerName").value.trim();
+    if (nameInput === "") {
+        alert("Please enter your full name.");
+        return;
+    }
+    playerName = nameInput;
+    document.getElementById("nameSection").classList.add("hidden");
+    document.getElementById("quizSection").classList.remove("hidden");
+    loadQuestion();
+}
+
+function loadQuestion() {
+    if (currentQuestion >= questions.length) {
+        showCertificate();
+        return;
+    }
+
+    const q = questions[currentQuestion];
+    attempts = 0;
+    document.getElementById("questionTitle").innerText = q.title;
+    document.getElementById("questionText").innerText = q.text;
+    document.getElementById("answerInput").value = "";
+    document.getElementById("resultText").innerText = "";
+    document.getElementById("explanationText").innerText = "";
+    document.getElementById("attemptText").innerText = "Attempts left: 2";
+}
+
+function submitAnswer() {
+    const userAnswer = document.getElementById("answerInput").value.trim();
+    const correctAnswer = questions[currentQuestion].answer;
+
+    if (userAnswer.toUpperCase() === correctAnswer.toUpperCase()) {
+        score++;
+        currentQuestion++;
+        loadQuestion();
+    } else {
+        attempts++;
+        if (attempts >= 2) {
+            currentQuestion++;
+            loadQuestion();
+        } else {
+            document.getElementById("resultText").innerText = "Wrong! Try again.";
+            document.getElementById("attemptText").innerText = "Attempts left: " + (2 - attempts);
+        }
+    }
+}
+
+function showExplanation() {
+    document.getElementById("explanationText").innerText =
+        questions[currentQuestion].explanation;
+}
+
+function showCertificate() {
+    document.getElementById("quizSection").classList.add("hidden");
+    document.getElementById("certificateSection").classList.remove("hidden");
+    document.getElementById("certName").innerText = playerName;
+    document.getElementById("scoreText").innerText =
+        "Final Score: " + score + " / " + questions.length;
+}
+
+function downloadCertificate() {
+    const content = document.getElementById("certificate").innerText;
+    const blob = new Blob([content], { type: "text/plain" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "certificate.txt";
+    link.click();
+}
+</script>
+
+</body>
+</html>
